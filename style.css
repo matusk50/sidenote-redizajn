@@ -56,7 +56,6 @@ label{display:block;font-weight:700;margin-bottom:.35em}.po input,.po textarea{w
 #vk{display:grid;gap:18px;margin-top:10px}.cis{display:flex;justify-content:space-between;gap:10px}.cis div{display:flex;align-items:baseline;gap:.25em;font:400 23px/1 SN;white-space:nowrap}.cis b{font-size:clamp(64px,20vw,110px);font-weight:400;line-height:.86}.cis .za{color:var(--o)}
 .pas{display:flex;height:22px;background:#1012401f}.pas i{display:block;width:0;transition:width .8s var(--e)}#pza{background:var(--o)}#ppr{background:var(--n);margin-left:auto}#swt{margin-top:6px}
 #swv{gap:14px}#swv li{font-weight:700}#swv .nz{font-size:23px}#swv i{background:#1012401f}#swv li i:before{background:var(--n)}#swv .naj i:before{background:var(--o)}#swv .naj>span:nth-child(2){color:var(--o)}
-.ibatim,.tim .anon{display:none!important}.tim .ibatim{display:block!important}
 #konf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90;display:none}
 .v0 #vysledky .ft{display:none}
 .pise .ft,.pise .mal,.pise #titulok .tl,.pise .hd p{display:none}.pise .scr{padding-bottom:calc(var(--kb) + 14px);gap:12px;grid-template:"h" auto "p" minmax(0,1fr)/minmax(0,1fr)}

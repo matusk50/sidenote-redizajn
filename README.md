@@ -1,6 +1,5 @@
 # SideNote, nové písmo na titulky
 
-Krátka hra s anonymným prieskumom.
+Krátka hra s hlasovaním. Na konci sa ukáže iba to, čo vyhráva.
 
-- pre tím, s menom: na koniec adresy pridaj `?tim`
-- iba čo vyhráva: na koniec adresy pridaj `#vysledky`
+Iba výsledok na premietanie: na koniec adresy pridaj `#vysledky`.

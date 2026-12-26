@@ -1,9 +1,8 @@
 (()=>{const C=window.CFG,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const S=$$('.scr'),ID=S.map(s=>s.id),IBA=location.hash==='#vysledky',TIM=/[?&]tim\b/.test(location.search),mem={},TICHO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S=$$('.scr'),ID=S.map(s=>s.id),IBA=location.hash==='#vysledky',mem={},TICHO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const g=k=>{try{return localStorage.getItem('snr_'+k)}catch(e){return mem[k]||null}},st=(k,v)=>{mem[k]=v;try{localStorage.setItem('snr_'+k,v)}catch(e){}};
 const vib=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}},cakaj=t=>new Promise(q=>setTimeout(q,t));
 const nb=s=>s.replace(/(^|\s)(\S{1,2}) (?=\S)/g,'$1$2\u00a0').replace(/(^|\s)(\S{1,2}) (?=\S)/g,'$1$2\u00a0');
-document.body.classList.toggle('tim',TIM);
 let i=0,hlasoval=!!g('hlas'),volba='',dojem=g('dojem')||'';
 /* obrazovky ako v appke */
 const KOL=['swipe','zliat','zotri','titulok','hlas'],seg=$('#seg'),FB={or:'#f85b0d',mo:'#101240',kr:'#fff3ec'};seg.innerHTML=KOL.map(()=>'<i></i>').join('');
@@ -83,16 +82,19 @@ const vv=window.visualViewport;if(vv){const kb=()=>{const h=Math.max(0,innerHeig
 $('#preco').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
 /* hlas */
 const F=$('#form'),V=$$('.vb button');V.forEach(b=>b.onclick=()=>{vib(12);volba=b.dataset.h;F.classList.add('vol');V.forEach(x=>x.setAttribute('aria-checked',x===b));$('#err').textContent=''});
-if(TIM){$('#meno').value=g('meno')||'';$('#mal').textContent=nb('Meno a dôvod uvidí iba Matúš. Môžu sa objaviť v bakalárke.')}
+$('#meno').value=g('meno')||'';
 const kod=g('kod')||'k'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);st('kod',kod);
 /* hlas ostane v telefóne, kým sa neodošle */
-const odosli=async v=>{const d=new URLSearchParams();for(const k in v)d.set(C.f[k],v[k]);for(let k=0;;k++){try{await fetch(`https://docs.google.com/forms/d/e/${C.form}/formResponse`,{method:'POST',mode:'no-cors',body:d,keepalive:true});if(g('caka')===JSON.stringify(v))st('caka','');return}catch(e){if(k===2)throw e;await cakaj(k?2500:900)}}};
-const dobehni=()=>{const c=g('caka');if(c)odosli(JSON.parse(c)).catch(()=>{})};addEventListener('online',dobehni);dobehni();
-F.onsubmit=async e=>{e.preventDefault();const m=TIM?$('#meno').value.trim():'Sledovateľ',p=$('#preco').value.replace(/\s+/g,' ').trim(),er=$('#err'),b=$('#posli');if(b.disabled)return;
+const hod=v=>{const d=new URLSearchParams();for(const k in v)d.set(C.f[k],v[k]);return fetch(`https://docs.google.com/forms/d/e/${C.form}/formResponse`,{method:'POST',mode:'no-cors',body:d,keepalive:true})};
+const odosli=async v=>{for(let k=0;;k++){try{return await hod(v)}catch(e){if(k===2)throw e;await cakaj(k?2500:900)}}};
+/* Google pri nápore občas hlas ticho odmietne, preto ide pre istotu trikrát. V tabuľke sa počíta iba raz. */
+let zn=0;const poistka=async v=>{const n=++zn,s=JSON.stringify(v);for(const t of [2500,7000]){await cakaj(t+Math.random()*2500);if(n!==zn)return;try{await odosli(v)}catch(e){return}}if(n===zn&&g('caka')===s)st('caka','')};
+const dobehni=()=>{const c=g('caka');if(c){const v=JSON.parse(c);odosli(v).then(()=>poistka(v)).catch(()=>{})}};addEventListener('online',dobehni);dobehni();
+F.onsubmit=async e=>{e.preventDefault();const m=$('#meno').value.replace(/\s+/g,' ').trim(),p=$('#preco').value.replace(/\s+/g,' ').trim(),er=$('#err'),b=$('#posli');if(b.disabled)return;
  if(!volba){er.textContent=nb('Ešte vyber, či si za, alebo proti.');return}if(!m){er.textContent='Ešte doplň meno.';return $('#meno').focus()}
  er.textContent='';b.disabled=true;b.textContent='Odosielam';if(document.activeElement)document.activeElement.blur();
- const v={meno:m,hlas:volba,preco:p,dojem:dojem||'Bez swipovania',kod};st('caka',JSON.stringify(v));
- try{await odosli(v);if(TIM)st('meno',m);st('hlas',volba);hlasoval=true;hot.add('hlas');zac();b.textContent='Zmeniť hlas';b.disabled=false;go(ID.indexOf('vysledky'));vib([16,50,30]);konf()}
+ zn++;const v={meno:m,hlas:volba,preco:p,dojem:dojem||'Bez swipovania',kod};st('caka',JSON.stringify(v));
+ try{await odosli(v);poistka(v);st('meno',m);st('hlas',volba);hlasoval=true;hot.add('hlas');zac();b.textContent='Zmeniť hlas';b.disabled=false;go(ID.indexOf('vysledky'));vib([16,50,30]);konf()}
  catch(x){er.textContent=nb('Hlas sa nepodarilo odoslať. Skontroluj internet a skús to znova.');b.disabled=false;b.textContent='Skúsiť znova'}};
 if(hlasoval)$('#posli').textContent='Zmeniť hlas';
 $('#znova').onclick=()=>{nova();hot.clear();history.pushState({k:0},'');uk(0)};
@@ -101,7 +103,7 @@ const konf=()=>{if(TICHO)return;const c=$('#konf'),r=Math.min(2,devicePixelRatio
  const f=t=>{const d=Math.min(3,(t-l)/16.7);l=t;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);let z=0;for(const p of P){p.vy+=.34*d;p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y<h+60)z++;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.font=`${p.s}px SN`;x.textAlign='center';x.fillText(p.t,0,p.s*.35);x.restore()}if(z&&t-t0<6000)requestAnimationFrame(f);else c.style.display='none'};requestAnimationFrame(f)};
 /* na záver iba čo vyhráva: stránka číta len súčty, odpovede sú súkromné */
 const MIN=10;
-const sucet=async()=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/e/${C.sum}/pub?gid=${C.gid}&single=true&output=csv&_=${Math.floor(Date.now()/2e4)}`,{credentials:'omit'});if(!r.ok)throw 0;const [h,...z]=(await r.text()).trim().split(/\r?\n/).map(x=>x.split(',')),x=z.find(q=>q[0]===(TIM?'tim':'sledovatelia')),o={};h.forEach((k,n)=>{if(n)o[k]=+x[n]});if(!Number.isFinite(o.za+o.proti))throw 0;return o};
+const sucet=async()=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/e/${C.sum}/pub?gid=${C.gid}&single=true&output=csv&_=${Math.floor(Date.now()/2e4)}`,{credentials:'omit'});if(!r.ok)throw 0;const [h,...z]=(await r.text()).trim().split(/\r?\n/).map(x=>x.split(',')),o={};h.forEach((k,n)=>{if(n)o[k]=z.reduce((x,q)=>x+(+q[n]),0)});if(!Number.isFinite(o.za+o.proti))throw 0;return o};
 const kresli=o=>{const s=o.za+o.proti,vid=IBA?s>0:s>=MIN,pz=s?Math.round(o.za/s*100):0;$('#vk').hidden=!vid;
  const kto=o.za>o.proti?'Zatiaľ vyhráva nové písmo.':o.za<o.proti?'Zatiaľ vyhráva to, čo máme dnes.':'Zatiaľ je to remíza.';
  $('#sum').textContent=nb(IBA?(s?`${s===1?'Hlasoval 1 človek':s<5?`Hlasovali ${s} ľudia`:`Hlasovalo ${s} ľudí`}. ${kto}`:'Zatiaľ nikto nehlasoval.'):vid?'Tvoj hlas máme. '+kto:'Tvoj hlas máme. Patríš medzi prvých, preto ešte neukazujeme, čo vyhráva.');
