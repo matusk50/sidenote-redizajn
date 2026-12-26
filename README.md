@@ -1,5 +1,6 @@
 # SideNote, nové písmo na titulky
 
-Krátka interná prezentácia s hlasovaním tímu.
+Krátka hra s anonymným prieskumom.
 
-Výsledky na premietanie: pridaj na koniec adresy `#vysledky`.
+- pre tím, s menom: na koniec adresy pridaj `?tim`
+- iba čo vyhráva: na koniec adresy pridaj `#vysledky`

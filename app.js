@@ -1,8 +1,9 @@
 (()=>{const C=window.CFG,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const S=$$('.scr'),ID=S.map(s=>s.id),IBA=location.hash==='#vysledky',mem={},TICHO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S=$$('.scr'),ID=S.map(s=>s.id),IBA=location.hash==='#vysledky',TIM=/[?&]tim\b/.test(location.search),mem={},TICHO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const g=k=>{try{return localStorage.getItem('snr_'+k)}catch(e){return mem[k]||null}},st=(k,v)=>{mem[k]=v;try{localStorage.setItem('snr_'+k,v)}catch(e){}};
 const vib=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}},cakaj=t=>new Promise(q=>setTimeout(q,t));
 const nb=s=>s.replace(/(^|\s)(\S{1,2}) (?=\S)/g,'$1$2\u00a0').replace(/(^|\s)(\S{1,2}) (?=\S)/g,'$1$2\u00a0');
+document.body.classList.toggle('tim',TIM);
 let i=0,hlasoval=!!g('hlas'),volba='',dojem=g('dojem')||'';
 /* obrazovky ako v appke */
 const KOL=['swipe','zliat','zotri','titulok','hlas'],seg=$('#seg'),FB={or:'#f85b0d',mo:'#101240',kr:'#fff3ec'};seg.innerHTML=KOL.map(()=>'<i></i>').join('');
@@ -20,7 +21,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* 1. kolo, swipovanie: 12 coverov, z každej verzie titulku tri */
 const POSTY=['popup','charli','doom','mcd','monopoly','shein','supreme','solo'],SABL=['t_rez','t_auto','t_tri','t_dj','t_skate','t_iskra','t_citat','t_kava'],
-VER={nm:['Nové písmo','Nové malé'],nv:['Nové písmo','Nové veľké'],sm:['Satoshi','Satoshi malé'],sv:['Satoshi','Satoshi veľké']},VK=Object.keys(VER);
+VER={nm:['Nové písmo','Nové malé'],nv:['Nové písmo','Nové veľké'],sm:['Dnešné písmo','Satoshi malé'],sv:['Dnešné písmo','Satoshi veľké']},VK=Object.keys(VER);
 const mix=a=>{a=[...a];for(let k=a.length;k--;){const q=Math.random()*(k+1)|0;[a[k],a[q]]=[a[q],a[k]]}return a};
 const kopa=$('#kopa'),tl=$('#tl');let skore={};
 const text=o=>VK.map(v=>`${VER[v][1]} ${o[v][0]}/${o[v][1]}`).join(', ');
@@ -31,7 +32,7 @@ const nova=()=>{let v;do{v=mix([...VK,...VK,...VK])}while(v.some((x,k)=>k&&x===v
  kopa.innerHTML=v.map((x,k)=>`<div class="karta" data-v="${x}"><img src="img/${x}_${c[k]}.jpg" alt="Cover ${k+1} z 12" width="750" height="1000" draggable="false"><b class="ano">Áno</b><b class="nie">Nie</b></div>`).join('');tl.className='tl';tl.innerHTML='<button data-s="0">Nie</button><span id="kolko" aria-live="polite"></span><button data-s="1">Áno</button>';poloz()};
 const swip=(ano,dy=0)=>{const c=hrac();if(!c)return;vib(ano?12:6);c.classList.remove('drz');c.classList.add('prec');c.querySelector(ano?'.ano':'.nie').style.opacity=1;c.style.zIndex=99;c.style.transform=`translate(${ano?170:-170}%,${dy}px) rotate(${ano?24:-24}deg)`;c.style.opacity=0;const s=skore[c.dataset.v];s[1]++;if(ano)s[0]++;setTimeout(()=>c.remove(),420);poloz();if(!hrac()){dojem=text(skore);st('dojem',dojem);setTimeout(()=>{vysl(skore);vib([10,40,18])},330)}};
 const vysl=o=>{const r=[...VK].sort((a,b)=>o[b][0]/o[b][1]-o[a][0]/o[a][1]),n=Math.max(...VK.map(v=>o[v][0])),v=VK.filter(x=>o[x][0]===n&&n>0),jed=v.length===1;
- const nad=!n?'Žiadny match':jed?'Je to match!':'Je to remíza',pod=!n?'Nesadol ti ani jeden titulok. Napíš nám prečo.':jed?`Najviac ti sadlo ${v[0][0]==='n'?'nové písmo':'Satoshi'} ${v[0][1]==='m'?'s malými písmenami':'vo verzálkach'}${v[0]==='sv'?', teda to, čo máme dnes':''}.`:'Viac verzií dostalo rovnako veľa áno.';
+ const nad=!n?'Žiadny match':jed?'Je to match!':'Je to remíza',pod=!n?'Nesadol ti ani jeden titulok. Na konci nám napíš prečo.':jed?`Najviac ti sadlo ${{nm:'nové písmo s malými písmenami',nv:'nové písmo s veľkými písmenami',sm:'dnešné písmo s malými písmenami',sv:'to, čo máme dnes'}[v[0]]}.`:'Viac verzií dostalo rovnako veľa áno.';
  kopa.innerHTML=`<div class="vyh"><div><h3>${nad}</h3><p>${nb(pod)}</p></div><ul class="ver">${r.map(x=>`<li class="${v.includes(x)?'naj':''}"><span class="nz ${x}">${VER[x][0]}</span><span>${o[x][0]} z ${o[x][1]}</span><i style="--w:${o[x][0]/o[x][1]*100}%"></i></li>`).join('')}</ul></div>`;
  tl.className='tl kon';tl.innerHTML='<button data-z="1">Ešte raz</button>';hotovo('swipe')};
 tl.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.z?nova():swip(b.dataset.s==='1')};
@@ -44,7 +45,7 @@ let navod=false;vstup.swipe=()=>{if(navod||TICHO)return;navod=true;const c=hrac(
 const goo=$('#goo'),gd=$('#gd'),ge=$('#ge'),roz=goo.querySelector('feGaussianBlur'),Z={G:300,g:300,on:false,b:0};
 const kresliZ=()=>{const a=Z.wd,b=Z.we,x=500-(a+b+Z.g)/2;gd.setAttribute('x',x);ge.setAttribute('x',x+a+Z.g);const t=Math.max(0,1-Z.g/Z.G);roz.setAttribute('stdDeviation',(2.5+Math.pow(t,1.6)*25).toFixed(1))};
 const meraj=()=>{Z.wd=gd.getComputedTextLength();Z.we=ge.getComputedTextLength();Z.G=Math.max(200,960-Z.wd-Z.we);if(!Z.on&&!Z.t)Z.g=Z.G;kresliZ()};
-const zlej=()=>{if(Z.on)return;Z.on=true;Z.t=null;Z.g=-14;kresliZ();goo.classList.add('hot');$('#zliat').classList.add('hotfk');vib([14,30,22]);$('#zh').textContent=nb('Presne ako v našom logu');$('#zp').textContent=nb('Satoshi si môže stiahnuť ktokoľvek. Toto písmo by sme mali iba my.');goo.style.cursor='default';hotovo('zliat')};
+const zlej=()=>{if(Z.on)return;Z.on=true;Z.t=null;Z.g=-14;kresliZ();goo.classList.add('hot');$('#zliat').classList.add('hotfk');vib([14,30,22]);$('#zh').textContent=nb('Presne ako v našom logu');$('#zp').textContent=nb('Písmo, ktoré máme dnes, si môže stiahnuť ktokoľvek. Toto by sme mali iba my.');goo.style.cursor='default';hotovo('zliat')};
 const anim=(kam,ms,po)=>{const od=Z.g,t0=performance.now(),b=++Z.b,f=t=>{if(b!==Z.b||Z.on)return;const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);Z.g=od+(kam-od)*e;kresliZ();k<1?requestAnimationFrame(f):po&&po()};requestAnimationFrame(f)};
 const PRAH=26;
 goo.addEventListener('pointerdown',e=>{if(Z.on)return;const r=goo.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000;Z.b++;Z.t={x:e.clientX,g:Z.g,s:x>500?-1:1,id:e.pointerId,k:1000/r.width,m:0};try{goo.setPointerCapture(e.pointerId)}catch(q){}});
@@ -70,7 +71,7 @@ let zz=false;vstup.zotri=()=>{if(!zz){zz=true;zpost(0)}};
 const O='#f85b0d',N='#101240',K='#fff3ec',RAM=['11.667%','20.833%','76.667%','828/640'],CELA=['0','0','100%','1080/860'],
 PO=[['Sám doma v McDonald’s','mcd',N,K,O,O,RAM,'62.6%','film',0],['Charli XCX ukradla pieseň?','charli',O,K,K,K,CELA,'63.6%','hudba',0],['Doomsday láme rekordy','doom',N,O,K,O,CELA,'63.6%','film',1],['Heated Rivalry Monopoly','monopoly',O,K,K,K,RAM,'62.6%','film',1]];
 const T=$('#tit'),post=$('#post'),bx=$('#bx'),tsw=$('#tsw');let pi=0,moj=false;
-const pis=()=>{const f=post.dataset.f;bx.textContent=nb(T.value.trim()||PO[pi][0]);let v=f==='s'?10.4:12.2;bx.style.fontSize=v+'cqw';const w=post.offsetWidth;if(!w)return;while(v>5&&(bx.offsetHeight>w*.345||bx.scrollWidth>bx.clientWidth+1))bx.style.fontSize=(v-=.4)+'cqw'};
+const pis=()=>{const f=post.dataset.f;bx.textContent=nb(T.value.trim()||PO[pi][0]);let v=f==='s'?10.4:12.2;const w=post.offsetWidth;if(!w)return;post.style.setProperty('--u',w/100+'px');bx.style.fontSize=v*w/100+'px';while(v>5&&(bx.offsetHeight>w*.345||bx.scrollWidth>bx.clientWidth+1))bx.style.fontSize=(v-=.4)*w/100+'px'};
 const tf=f=>{post.dataset.f=f;tsw.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.f===f));pis()};
 const pst=k=>{pi=k;const [t,n,bg,ti,ic,sn,r,ty,ik,rd]=PO[k],s=post.style;[['--bg',bg],['--ti',ti],['--ic',ic],['--ic2',sn],['--fx',r[0]],['--fy',r[1]],['--fw',r[2]],['--fa',r[3]],['--ty',ty],['--fo',`url(img/f_${n}.jpg)`]].forEach(q=>s.setProperty(...q));$('#pics').className='ics'+(rd?' rd':'');$('#pics').innerHTML=C.ik.carousel+C.ik[ik];if(!moj)T.value=t;pis()};
 const hr4=()=>{if(!hot.has('titulok')){hot.add('titulok');ui()}};T.oninput=()=>{moj=!!T.value.trim();hr4();pis()};T.onfocus=()=>{if(!moj)T.select()};T.onkeydown=e=>{if(e.key==='Enter')T.blur()};
@@ -82,35 +83,34 @@ const vv=window.visualViewport;if(vv){const kb=()=>{const h=Math.max(0,innerHeig
 $('#preco').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
 /* hlas */
 const F=$('#form'),V=$$('.vb button');V.forEach(b=>b.onclick=()=>{vib(12);volba=b.dataset.h;F.classList.add('vol');V.forEach(x=>x.setAttribute('aria-checked',x===b));$('#err').textContent=''});
-$('#meno').value=g('meno')||'';
-const kod=g('kod')||'k'+Math.random().toString(36).slice(2,10);st('kod',kod);
-const NM=s=>(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
-F.onsubmit=async e=>{e.preventDefault();const m=$('#meno').value.trim(),p=$('#preco').value.replace(/\s+/g,' ').trim(),er=$('#err');
- if(!volba){er.textContent=nb('Ešte vyber, či si za, alebo proti.');return}if(!m){er.textContent='Ešte doplň meno.';return $('#meno').focus()}if(!p){er.textContent='Napíš aspoň krátko prečo.';return $('#preco').focus()}
- er.textContent='';const b=$('#posli');b.disabled=true;b.textContent='Odosielam';if(document.activeElement)document.activeElement.blur();
- const d=new URLSearchParams();d.set(C.f.meno,m);d.set(C.f.hlas,volba);d.set(C.f.preco,p);d.set(C.f.dojem,dojem||'Bez swipovania');d.set(C.f.kod,kod);
- try{await fetch(`https://docs.google.com/forms/d/e/${C.form}/formResponse`,{method:'POST',mode:'no-cors',body:d});
-  let ok=false;for(let k=0;k<9&&!ok;k++){await cakaj(k?1500:900);const z=await nac().catch(()=>null);ok=!!z&&z.some(x=>x.kod===kod&&x.hlas===volba&&(x.preco===p||!x.preco))}
-  if(!ok)throw 0;st('meno',m);st('hlas',volba);hlasoval=true;hot.add('hlas');zac();b.textContent='Zmeniť hlas';b.disabled=false;go(ID.indexOf('vysledky'));vib([16,50,30]);konf()}
- catch(x){er.textContent=nb('Hlas sa nepodarilo uložiť. Skontroluj internet a skús to znova.');b.disabled=false;b.textContent='Odoslať hlas'}};
+if(TIM){$('#meno').value=g('meno')||'';$('#mal').textContent=nb('Meno a dôvod uvidí iba Matúš. Môžu sa objaviť v bakalárke.')}
+const kod=g('kod')||'k'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);st('kod',kod);
+/* hlas ostane v telefóne, kým sa neodošle */
+const odosli=async v=>{const d=new URLSearchParams();for(const k in v)d.set(C.f[k],v[k]);for(let k=0;;k++){try{await fetch(`https://docs.google.com/forms/d/e/${C.form}/formResponse`,{method:'POST',mode:'no-cors',body:d,keepalive:true});if(g('caka')===JSON.stringify(v))st('caka','');return}catch(e){if(k===2)throw e;await cakaj(k?2500:900)}}};
+const dobehni=()=>{const c=g('caka');if(c)odosli(JSON.parse(c)).catch(()=>{})};addEventListener('online',dobehni);dobehni();
+F.onsubmit=async e=>{e.preventDefault();const m=TIM?$('#meno').value.trim():'Sledovateľ',p=$('#preco').value.replace(/\s+/g,' ').trim(),er=$('#err'),b=$('#posli');if(b.disabled)return;
+ if(!volba){er.textContent=nb('Ešte vyber, či si za, alebo proti.');return}if(!m){er.textContent='Ešte doplň meno.';return $('#meno').focus()}
+ er.textContent='';b.disabled=true;b.textContent='Odosielam';if(document.activeElement)document.activeElement.blur();
+ const v={meno:m,hlas:volba,preco:p,dojem:dojem||'Bez swipovania',kod};st('caka',JSON.stringify(v));
+ try{await odosli(v);if(TIM)st('meno',m);st('hlas',volba);hlasoval=true;hot.add('hlas');zac();b.textContent='Zmeniť hlas';b.disabled=false;go(ID.indexOf('vysledky'));vib([16,50,30]);konf()}
+ catch(x){er.textContent=nb('Hlas sa nepodarilo odoslať. Skontroluj internet a skús to znova.');b.disabled=false;b.textContent='Skúsiť znova'}};
 if(hlasoval)$('#posli').textContent='Zmeniť hlas';
 $('#znova').onclick=()=>{nova();hot.clear();history.pushState({k:0},'');uk(0)};
 /* písmenkové konfety */
 const konf=()=>{if(TICHO)return;const c=$('#konf'),r=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,x=c.getContext('2d');c.width=w*r;c.height=h*r;c.style.display='block';const L='SideNote',P=Array.from({length:Math.min(90,40+w/16|0)},(_,k)=>({t:L[k%8],x:w/2+(Math.random()-.5)*w*.3,y:h*.42,vx:(Math.random()-.5)*w*.024,vy:-(6+Math.random()*13)*Math.sqrt(h/800),r:Math.random()*6,vr:(Math.random()-.5)*.24,s:18+Math.random()*30,c:Math.random()<.62?O:N}));const t0=performance.now();let l=t0;
  const f=t=>{const d=Math.min(3,(t-l)/16.7);l=t;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);let z=0;for(const p of P){p.vy+=.34*d;p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y<h+60)z++;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.font=`${p.s}px SN`;x.textAlign='center';x.fillText(p.t,0,p.s*.35);x.restore()}if(z&&t-t0<6000)requestAnimationFrame(f);else c.style.display='none'};requestAnimationFrame(f)};
-/* výsledky naživo */
-let cn=0;const nac=()=>new Promise((ok,zle)=>{const f='snr'+(++cn),s=document.createElement('script'),t=setTimeout(()=>{kon();zle()},9000),kon=()=>{clearTimeout(t);s.remove();window[f]=()=>{}};
- window[f]=o=>{kon();if(!o||!o.table)return zle();const M=new Map();o.table.rows.map(x=>x.c.map(c=>c&&c.v!=null?String(c.f&&typeof c.v!=='string'?c.f:c.v):'')).forEach(c=>{const v={meno:c[1],hlas:c[2],preco:c[3],dojem:c[4],kod:c[5]};if(!v.meno||!/^(Za|Proti)$/.test(v.hlas))return;const k=(v.kod||'')+'|'+NM(v.meno);M.delete(k);M.set(k,v)});data=[...M.values()];kresli();ok(data)};
- s.onerror=()=>{kon();zle()};s.src=`https://docs.google.com/spreadsheets/d/${C.sheet}/gviz/tq?gid=${C.gid}&headers=1&tqx=responseHandler:${f}&_=${Date.now()}`;document.head.append(s)});
-let data=[],pred='',zname=null;const sk=(k,a,b,c)=>k===1?a:k>1&&k<5?b:c;
-const kresli=()=>{const j=JSON.stringify(data);if(j===pred)return;pred=j;const za=data.filter(x=>x.hlas==='Za').length,pr=data.length-za,s=data.length;
- $('#nza').textContent=za;$('#npr').textContent=pr;$('#pza').style.width=s?za/s*100+'%':0;$('#ppr').style.width=s?pr/s*100+'%':0;
- const sw=data.map(x=>cit(x.dojem)).filter(Boolean),sv=$('#swv');$('#sum').textContent=s?nb(`${s} ${sk(s,'hlas','hlasy','hlasov')}.`+(sw.length?' Pri swipovaní dostali áno:':'')):nb('Zatiaľ nikto nehlasoval.');
- sv.hidden=!sw.length;if(sw.length){const pc=v=>{const a=sw.reduce((q,o)=>q+o[v][0],0),b=sw.reduce((q,o)=>q+o[v][1],0);return b?Math.round(a/b*100):0},mx=Math.max(...VK.map(pc));sv.innerHTML=VK.map(v=>`<div class="${pc(v)===mx&&mx?'naj':''}"><span class="nz ${v}">${VER[v][0]}</span><em>${pc(v)} %</em><i style="--w:${pc(v)}%"></i></div>`).join('')}
- const ul=$('#dov');ul.textContent='';[...data].reverse().forEach(x=>{const l=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),k=x.meno+x.hlas+x.preco;if(x.hlas==='Proti')l.className='p';if(zname&&!zname.has(k))l.classList.add('nov');b.textContent=x.meno+', '+x.hlas.toLowerCase();t.textContent=nb(x.preco);l.append(b,t);ul.append(l)});zname=new Set(data.map(x=>x.meno+x.hlas+x.preco))};
-let bezi=false;const tik=async()=>{if(bezi)return;bezi=true;const z=$('#ziv');try{while(ID[i]==='vysledky'){if(!document.hidden){try{await nac();z.classList.remove('off');z.textContent='naživo'}catch(e){z.classList.add('off');z.textContent='bez spojenia'}}await cakaj(4000)}}finally{bezi=false}};vstup.vysledky=tik;
+/* na záver iba čo vyhráva: stránka číta len súčty, odpovede sú súkromné */
+const MIN=10;
+const sucet=async()=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/e/${C.sum}/pub?gid=${C.gid}&single=true&output=csv&_=${Math.floor(Date.now()/2e4)}`,{credentials:'omit'});if(!r.ok)throw 0;const [h,...z]=(await r.text()).trim().split(/\r?\n/).map(x=>x.split(',')),x=z.find(q=>q[0]===(TIM?'tim':'sledovatelia')),o={};h.forEach((k,n)=>{if(n)o[k]=+x[n]});if(!Number.isFinite(o.za+o.proti))throw 0;return o};
+const kresli=o=>{const s=o.za+o.proti,vid=IBA?s>0:s>=MIN,pz=s?Math.round(o.za/s*100):0;$('#vk').hidden=!vid;
+ const kto=o.za>o.proti?'Zatiaľ vyhráva nové písmo.':o.za<o.proti?'Zatiaľ vyhráva to, čo máme dnes.':'Zatiaľ je to remíza.';
+ $('#sum').textContent=nb(IBA?(s?`${s===1?'Hlasoval 1 človek':s<5?`Hlasovali ${s} ľudia`:`Hlasovalo ${s} ľudí`}. ${kto}`:'Zatiaľ nikto nehlasoval.'):vid?'Tvoj hlas máme. '+kto:'Tvoj hlas máme. Patríš medzi prvých, preto ešte neukazujeme, čo vyhráva.');
+ if(!vid)return;$('#nza').textContent=pz;$('#npr').textContent=100-pz;$('#pza').style.width=pz+'%';$('#ppr').style.width=100-pz+'%';
+ $('#swt').hidden=$('#swv').hidden=!o.hralo;if(o.hralo){const pc=Object.fromEntries(VK.map(v=>[v,Math.round(o[v]/(o.hralo*3)*100)])),mx=Math.max(...VK.map(v=>pc[v]));$('#swv').innerHTML=[...VK].sort((a,b)=>pc[b]-pc[a]).map(v=>`<li class="${pc[v]===mx&&mx?'naj':''}"><span class="nz ${v}">${VER[v][0]}</span><span>${pc[v]} %</span><i style="--w:${pc[v]}%"></i></li>`).join('')}};
+if(IBA)$('#vh').textContent='Čo vyhráva';
+let bezi=false;vstup.vysledky=async()=>{if(bezi)return;bezi=true;let bolo=false;if(!IBA)$('#sum').textContent='Tvoj hlas máme.';try{while(ID[i]==='vysledky'){if(!document.hidden)try{const o=await sucet(),z=JSON.stringify(o);if(z!==bolo){bolo=z;kresli(o)}}catch(e){if(!bolo&&IBA)$('#sum').textContent='Súčty sa nepodarilo načítať.'}await cakaj(30000)}}finally{bezi=false}};
 /* štart */
-nova();zac();if(IBA){document.body.classList.add('v0');i=ID.indexOf('vysledky');ui();tik()}else{history.replaceState({k:0},'');ui()}
+nova();zac();if(IBA){document.body.classList.add('v0');i=ID.indexOf('vysledky');ui();vstup.vysledky()}else{history.replaceState({k:0},'');ui()}
 /* obrázky ďalších kôl si pripraví vopred */
 setTimeout(()=>[...ZK.flatMap(([n])=>['nm_'+n,'sv_'+n]),...PO.map(p=>'f_'+p[1])].forEach(n=>{new Image().src=`img/${n}.jpg`}),2500);
 })();
